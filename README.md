@@ -4,6 +4,8 @@ An interactive PS2-style 3D digital frog web app built with raw WebGL (240p pixe
 
 Live demo: https://virtualfrog.cloud.run
 
+![Website screenshot](screenshot.png)
+
 ## Features
 
 - **PS2-Style WebGL Renderer:** Custom 240p offscreen framebuffer with 4x4 Bayer dithering, procedural 256x256 textures, and 360-degree click/drag/scroll/pinch camera controls.
