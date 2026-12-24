@@ -5,9 +5,9 @@
  */
 
 import { INITIAL_ENV, state, smoothstep, clamp, lerp } from "./state.js";
-import { CROAK_LABELS, playFrogCroak, speakFrogName, playHopSound } from "./audio.js";
+import { playFrogCroak, speakFrogName, playHopSound } from "./audio.js";
 import { createPs2Renderer } from "./renderer.js";
-import { initUI, showCroakToast } from "./ui.js";
+import { initUI } from "./ui.js";
 
 function init() {
   const canvas = document.getElementById("frog-canvas");
@@ -34,13 +34,11 @@ function init() {
   function triggerCroak() {
     const { kind, dur } = playFrogCroak(state.croakType);
     croakAnim = { active: true, t: 0, dur, syllables: kind === "treefrog" || kind === "peeper" ? 2 : 1 };
-    showCroakToast(CROAK_LABELS[kind] || "*RIBBIT!*");
   }
 
   function triggerSayName() {
     const res = speakFrogName(state.name);
     croakAnim = { active: true, t: 0, dur: res.totalDur, syllables: Math.max(1, res.syllables), envelope: res.envelope || null };
-    showCroakToast('"' + res.text.toUpperCase() + '!"');
   }
 
   function triggerHop() {
@@ -91,7 +89,7 @@ function init() {
   canvas.addEventListener("pointercancel", endDrag);
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    targetDist = clamp(targetDist + e.deltaY * 0.0025, 2.05, 7.6);
+    targetDist = clamp(targetDist + e.deltaY * 0.0025, 1.45, 11.5);
   }, { passive: false });
   canvas.addEventListener("dblclick", resetCamera);
   canvas.addEventListener("touchstart", (e) => {
@@ -104,7 +102,7 @@ function init() {
   canvas.addEventListener("touchmove", (e) => {
     if (e.touches.length === 2 && pinchStartDist > 0) {
       const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      targetDist = clamp(pinchStartZoom * (pinchStartDist / d), 2.05, 7.6);
+      targetDist = clamp(pinchStartZoom * (pinchStartDist / d), 1.45, 11.5);
     }
   }, { passive: true });
   window.addEventListener("keydown", (e) => {

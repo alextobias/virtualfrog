@@ -12,6 +12,12 @@ export function buildFrogMesh(p) {
   const bs = p.bodySize, sh = p.stanceHeight, ms = p.mouthSize, es = p.eyeSize;
   const al = p.armLength, hs = p.handSize, ll = p.legLength, ls = p.legSize;
 
+  function scaleCurve(val, min, max, outMin, out1, outMax) {
+    return val >= 1.0
+      ? lerp(out1, outMax, clamp((val - 1.0) / (max - 1.0), 0, 1))
+      : lerp(outMin, out1, clamp((val - min) / (1.0 - min), 0, 1));
+  }
+
   // Ground clearance / standing height!
   // sh < 1 flattens down to a sploot; sh > 1 lifts the entire frog high onto tall legs!
   const standLift = sh >= 1.0 ? (sh - 1.0) * 0.46 : (sh - 1.0) * 0.24;
@@ -118,8 +124,10 @@ export function buildFrogMesh(p) {
     [1.00, -0.96, 0.17, 0.085, 0.055, 0.045, 0.0, 0.000, 0.00]
   ];
 
-  // Subtle vertical squash when splooting low (sh < 1)
-  const splootY = sh < 1.0 ? lerp(0.76, 1.0, (sh - 0.40) / 0.60) : 1.0;
+  // Vertical squash & lateral spread when splooting low (sh < 1)
+  const splootT = sh < 1.0 ? clamp((sh - 0.10) / 0.90, 0, 1) : 1.0;
+  const splootY = lerp(0.55, 1.0, splootT);
+  const splootX = lerp(1.24, 1.0, splootT);
 
   const torsoStations = baseStations.map(([t, z0, yC0, rx0, ryT0, ryB0, ridge, jaw0, breath]) => {
     const trunkW = smoothstep(clamp((t - 0.18) / 0.35, 0, 1));
@@ -129,7 +137,7 @@ export function buildFrogMesh(p) {
       t,
       z0 * lerp(1.0, bs, 0.38) + (ms - 1.0) * 0.19 * headW,
       Math.max(0.07, yC0 * splootY + bellyLift + frontArmLift * (1.0 - t)),
-      rx0 * bodyScale * lerp(1.0, ms, headW * 0.58) * (sh < 1.0 ? lerp(1.12, 1.0, (sh - 0.40) / 0.60) : 1.0),
+      rx0 * bodyScale * lerp(1.0, ms, headW * 0.58) * splootX,
       ryT0 * bodyScale * splootY * lerp(1.0, ms, headW * 0.18),
       ryB0 * bodyScale * splootY * lerp(1.0, ms, headW * 0.36),
       ridge, jaw0 * ms, breath
@@ -156,7 +164,7 @@ export function buildFrogMesh(p) {
       }
       if (t >= 0.15 && t <= 0.38) {
         const brow = Math.exp(-Math.pow((t - 0.265) / 0.075, 2)) * Math.exp(-Math.pow((absTheta - 0.56) / 0.30, 2));
-        yLocal += brow * 0.068 * lerp(0.70, 1.25, clamp((es - 0.35) / 2.05, 0, 1));
+        yLocal += brow * 0.068 * scaleCurve(es, 0.15, 4.00, 0.55, 0.87, 1.65);
         xLocal += Math.sign(s) * brow * 0.025;
       }
       const vBreath = (breathAmt > 0 && c < 0.15) ? breathAmt * smoothstep(clamp((-c + 0.15) / 1.15, 0, 1)) : 0;
@@ -232,11 +240,11 @@ export function buildFrogMesh(p) {
   const kneeY = Math.max(0.18, 0.40 * splootY + Math.max(0, (bs - 1.0) * 0.12) + standLift * 0.92 + (ll - 1.0) * 0.11);
   const kneeZ = hipBaseZ + 0.61 * ll - tallFactor * 0.12;
 
-  const ankleX = Math.max(0.32, 0.53 + bodyOutX * 0.78 + (ll - 1.0) * 0.06);
-  const ankleY = Math.max(0.075, 0.11 * lerp(0.82, 1.18, clamp((ls - 0.4) / 1.8, 0, 1)) + tallFactor * 0.48);
+  const ankleX = Math.max(hipBaseX + 0.12, 0.53 + bodyOutX * 0.78 + (ll - 1.0) * 0.06);
+  const ankleY = Math.max(0.075, 0.11 * scaleCurve(ls, 0.15, 3.80, 0.65, 0.94, 1.45) + tallFactor * 0.48);
   const ankleZ = hipBaseZ - 0.15 - (ll - 1.0) * 0.22 + tallFactor * 0.14;
 
-  const footX = ankleX + 0.27 * lerp(0.78, 1.18, clamp((ll - 0.45) / 1.65, 0, 1));
+  const footX = ankleX + 0.27 * scaleCurve(ll, 0.15, 3.60, 0.52, 0.91, 1.55);
   const footZ = ankleZ + 0.62 * ll;
 
   function addHindLeg(mirrorX) {
@@ -256,7 +264,7 @@ export function buildFrogMesh(p) {
       { p: [ankleX, ankleY, ankleZ], rx: 0.088 * ls, ry: 0.078 * ls, v: 1.00, rig: [0,0,0.90,0] }
     ], 10, mirrorX, limbUV, true, true, true);
 
-    const footScale = lerp(0.68, 1.55, clamp((ls - 0.40) / 1.80, 0, 1));
+    const footScale = scaleCurve(ls, 0.15, 3.80, 0.42, 0.97, 2.25);
     addLoftedLimb([
       { p: [ankleX + 0.01, Math.max(0.068, ankleY - 0.012), ankleZ + 0.02], rx: 0.082 * ls, ry: 0.068 * ls, v: 0.00, rig: [0,0,0.90,0] },
       { p: [lerp(ankleX, footX, 0.36), lerp(ankleY, 0.042, 0.42), lerp(ankleZ, footZ, 0.34)], rx: 0.080 * ls, ry: 0.052 * ls, v: 0.34, rig: [0,0,0.94,0] },
@@ -264,7 +272,7 @@ export function buildFrogMesh(p) {
       { p: [footX, 0.040, footZ], rx: 0.112 * footScale, ry: 0.040 * footScale, v: 1.00, rig: [0,0,1.00,0] }
     ], 8, mirrorX, limbUV, true, true, true);
 
-    const toeLenScale = lerp(0.72, 1.45, clamp((ll - 0.45) / 1.65, 0, 1)) * lerp(0.80, 1.32, clamp((ls - 0.40) / 1.80, 0, 1));
+    const toeLenScale = scaleCurve(ll, 0.15, 3.60, 0.45, 0.96, 1.95) * scaleCurve(ls, 0.15, 3.80, 0.58, 0.97, 1.70);
     const hindToeOffsets = [
       [-0.08, 0.02, -0.13, 0.15, -0.16, 0.29, 0.032], [-0.03, 0.04, -0.01, 0.23, 0.01, 0.45, 0.034],
       [ 0.02, 0.04,  0.11, 0.27,  0.21, 0.53, 0.036], [ 0.06, 0.01,  0.21, 0.17, 0.36, 0.34, 0.033],
@@ -303,16 +311,16 @@ export function buildFrogMesh(p) {
   const shY = Math.max(0.18, shStation[2] - 0.08);
   const shZ = shStation[1] - 0.06;
 
-  const elbowSpread = lerp(1.15, 0.80, clamp((sh - 0.40) / 1.80, 0, 1));
-  const elbowX = shX + (0.43 + bodyOutX * 0.65) * lerp(0.70, 1.35, clamp((al - 0.40) / 1.70, 0, 1)) * elbowSpread;
+  const elbowSpread = scaleCurve(sh, 0.10, 3.80, 1.24, 1.03, 0.66);
+  const elbowX = shX + (0.43 + bodyOutX * 0.65) * scaleCurve(al, 0.15, 3.60, 0.45, 0.93, 1.95) * elbowSpread;
   const elbowY = Math.max(0.10, lerp(0.06, shY, 0.58));
   const elbowZ = shZ - 0.10 * al + tallFactor * 0.08;
 
-  const palmX = Math.max(0.28, 0.46 + bodyOutX * 0.55 + (al - 1.0) * 0.14 - tallFactor * 0.06);
+  const palmX = Math.max(shX + 0.08, 0.46 + bodyOutX * 0.55 + (al - 1.0) * 0.14 - tallFactor * 0.06);
   const palmZ = shZ + 0.31 * al + (ms - 1.0) * 0.05;
 
   function addForeLeg(mirrorX) {
-    const armThick = lerp(0.80, 1.25, clamp((bs - 0.45) / 1.55, 0, 1));
+    const armThick = scaleCurve(bs, 0.20, 3.40, 0.52, 0.96, 1.70);
     addLoftedLimb([
       { p: [shX, shY, shZ], rx: 0.115 * armThick, ry: 0.115 * armThick, v: 0.00, rig: [0,0,0,0.00] },
       { p: [lerp(shX, elbowX, 0.48), lerp(shY, elbowY, 0.26), lerp(shZ, elbowZ, 0.38)], rx: 0.112 * armThick, ry: 0.108 * armThick, v: 0.18, rig: [0,0,0,0.18] },
@@ -320,8 +328,8 @@ export function buildFrogMesh(p) {
       { p: [elbowX, elbowY, elbowZ], rx: 0.104 * armThick, ry: 0.098 * armThick, v: 0.48, rig: [0,0,0,0.50] },
       { p: [lerp(elbowX, palmX, 0.18), lerp(elbowY, 0.042, 0.30), lerp(elbowZ, palmZ, 0.22)], rx: 0.102 * armThick, ry: 0.092 * armThick, v: 0.62, rig: [0,0,0,0.68] },
       { p: [lerp(elbowX, palmX, 0.56), lerp(elbowY, 0.042, 0.66), lerp(elbowZ, palmZ, 0.58)], rx: 0.090 * armThick, ry: 0.078 * armThick, v: 0.78, rig: [0,0,0,0.84] },
-      { p: [lerp(elbowX, palmX, 0.88), lerp(elbowY, 0.056, 0.90), lerp(elbowZ, palmZ, 0.86)], rx: 0.078 * lerp(0.80, 1.38, clamp((hs - 0.40) / 1.90, 0, 1)), ry: 0.055, v: 0.90, rig: [0,0,0,0.95] },
-      { p: [palmX, 0.040, palmZ], rx: 0.102 * hs, ry: 0.040 * lerp(0.78, 1.28, clamp((hs - 0.40) / 1.90, 0, 1)), v: 1.00, rig: [0,0,0,1.00] }
+      { p: [lerp(elbowX, palmX, 0.88), lerp(elbowY, 0.056, 0.90), lerp(elbowZ, palmZ, 0.86)], rx: 0.078 * scaleCurve(hs, 0.15, 4.00, 0.50, 0.98, 2.00), ry: 0.055, v: 0.90, rig: [0,0,0,0.95] },
+      { p: [palmX, 0.040, palmZ], rx: 0.102 * hs, ry: 0.040 * scaleCurve(hs, 0.15, 4.00, 0.48, 0.94, 1.80), v: 1.00, rig: [0,0,0,1.00] }
     ], 9, mirrorX, limbUV, true, true, true);
 
     const frontToeOffsets = [
@@ -331,7 +339,7 @@ export function buildFrogMesh(p) {
     for (let t = 0; t < frontToeOffsets.length; t++) {
       const [obx, obz, omx, omz, otx, otz, r0] = frontToeOffsets[t];
       const bx = palmX + obx * hs, bz = palmZ + obz * hs, mx = palmX + omx * hs, mz = palmZ + omz * hs, tx = palmX + otx * hs, tz = palmZ + otz * hs;
-      const r = r0 * lerp(0.72, 1.46, clamp((hs - 0.40) / 1.90, 0, 1));
+      const r = r0 * scaleCurve(hs, 0.15, 4.00, 0.42, 0.95, 2.15);
       addLoftedLimb([
         { p: [bx, 0.034, bz], rx: r * 1.15, ry: r * 0.82, v: 0.00, rig: [0,0,0,1] },
         { p: [mx, 0.028, mz], rx: r * 0.90, ry: r * 0.72, v: 0.50, rig: [0,0,0,1] },

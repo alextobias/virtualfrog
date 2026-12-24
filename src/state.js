@@ -47,14 +47,14 @@ export const PATTERN_NAMES = {
 };
 
 export const BODY_SLIDER_DEFS = [
-  { key: "bodySize",     label: "BODY SIZE",     min: 0.45, max: 2.00, step: 0.02 },
-  { key: "stanceHeight", label: "STANCE HEIGHT", min: 0.40, max: 2.20, step: 0.02 },
-  { key: "mouthSize",    label: "MOUTH SIZE",    min: 0.35, max: 2.30, step: 0.02 },
-  { key: "eyeSize",      label: "EYE SIZE",      min: 0.35, max: 2.40, step: 0.02 },
-  { key: "armLength",    label: "ARM LENGTH",    min: 0.40, max: 2.10, step: 0.02 },
-  { key: "handSize",     label: "HAND SIZE",     min: 0.40, max: 2.30, step: 0.02 },
-  { key: "legLength",    label: "LEG LENGTH",    min: 0.45, max: 2.10, step: 0.02 },
-  { key: "legSize",      label: "LEG SIZE",      min: 0.40, max: 2.20, step: 0.02 }
+  { key: "bodySize",     label: "BODY SIZE",     min: 0.20, max: 3.40, step: 0.02 },
+  { key: "stanceHeight", label: "STANCE HEIGHT", min: 0.10, max: 3.80, step: 0.02 },
+  { key: "mouthSize",    label: "MOUTH SIZE",    min: 0.15, max: 3.80, step: 0.02 },
+  { key: "eyeSize",      label: "EYE SIZE",      min: 0.15, max: 4.00, step: 0.02 },
+  { key: "armLength",    label: "ARM LENGTH",    min: 0.15, max: 3.60, step: 0.02 },
+  { key: "handSize",     label: "HAND SIZE",     min: 0.15, max: 4.00, step: 0.02 },
+  { key: "legLength",    label: "LEG LENGTH",    min: 0.15, max: 3.60, step: 0.02 },
+  { key: "legSize",      label: "LEG SIZE",      min: 0.15, max: 3.80, step: 0.02 }
 ];
 
 export const VOICE_SLIDER_DEFS = [

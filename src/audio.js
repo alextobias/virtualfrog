@@ -84,14 +84,6 @@ export function playUiBlip(freq, dur) {
 let lastRandomCroak = -1;
 const CROAK_KEYS = ["bullfrog", "treefrog", "peeper", "chorus", "toad"];
 
-export const CROAK_LABELS = {
-  bullfrog: "*JUG-O-RUM!*",
-  treefrog: "*RIB-BIT!*",
-  peeper: "*PEEP-PEEP!*",
-  chorus: "*KRRRR-CROAK!*",
-  toad: "*BRRRRRR!*"
-};
-
 export function playFrogCroak(requestedType) {
   let kind = requestedType;
   if (kind === "random") {

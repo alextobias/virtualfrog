@@ -3,7 +3,7 @@
  * - Collapsible left dock & 3-tab inspector (Body, Voice, World)
  * - Nameplate & action buttons (Croak, Hop, Say Name)
  * - Body, pattern, and voice sliders; color pickers & species presets
- * - Environment selector & croak/speech toast notifications
+ * - Environment selector & camera reset
  */
 
 import {
@@ -18,17 +18,6 @@ import {
   lerp
 } from "./state.js";
 import { playUiBlip } from "./audio.js";
-
-let toastTimer = null;
-
-export function showCroakToast(msg) {
-  const croakToast = document.getElementById("croak-toast");
-  const croakToastText = document.getElementById("croak-toast-text");
-  croakToastText.textContent = msg;
-  croakToast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => croakToast.classList.remove("show"), 1050);
-}
 
 export function initUI({
   onMeshDirty,
@@ -84,11 +73,52 @@ export function initUI({
       b.setAttribute("aria-selected", String(active));
     });
     Object.keys(tabPanes).forEach((k) => tabPanes[k].setAttribute("data-active", String(k === target)));
+    endSliderDrag();
+    endColorPick();
     playUiBlip(740, 0.045);
   }));
 
+  const inspectorBody = leftDock.querySelector(".inspector-body");
+  let isSliderDragging = false;
+  let isColorPicking = false;
+  function syncPreviewDim() {
+    leftDock.classList.toggle("preview-dimmed", isSliderDragging || isColorPicking);
+  }
+  function setSliderDragging(active) {
+    if (isSliderDragging === active) return;
+    isSliderDragging = active;
+    syncPreviewDim();
+  }
+  function setColorPicking(active) {
+    if (isColorPicking === active) return;
+    isColorPicking = active;
+    syncPreviewDim();
+  }
+  function endSliderDrag() {
+    setSliderDragging(false);
+  }
+  function endColorPick() {
+    setColorPicking(false);
+  }
+  window.addEventListener("pointerup", endSliderDrag);
+  window.addEventListener("pointercancel", endSliderDrag);
+  window.addEventListener("touchend", endSliderDrag, { passive: true });
+  window.addEventListener("touchcancel", endSliderDrag, { passive: true });
+  window.addEventListener("blur", endSliderDrag);
+  document.addEventListener("pointerdown", (e) => {
+    if (isColorPicking && !e.target?.closest?.(".color-picker-btn")) {
+      endColorPick();
+    }
+  }, true);
+  if (inspectorBody) {
+    inspectorBody.addEventListener("scroll", () => {
+      endSliderDrag();
+      endColorPick();
+    }, { passive: true });
+  }
+
   const sliderControls = {};
-  function createMakoSlider(parent, def, formatVal, onChange) {
+  function createMakoSlider(parent, def, formatVal, onChange, { dimOnDrag = false } = {}) {
     const wrap = document.createElement("div"); wrap.className = "slider-field";
     const head = document.createElement("div"); head.className = "slider-head";
     const lbl = document.createElement("label"); lbl.className = "mako-label"; lbl.textContent = def.label; lbl.htmlFor = "slider-" + def.key;
@@ -108,13 +138,18 @@ export function initUI({
       const pct = ((v - def.min) / (def.max - def.min)) * 100;
       fill.style.width = pct + "%"; thumb.style.left = pct + "%"; valSpan.textContent = formatVal(v); input.value = String(v);
     }
+    if (dimOnDrag) {
+      input.addEventListener("pointerdown", () => setSliderDragging(true));
+      input.addEventListener("touchstart", () => setSliderDragging(true), { passive: true });
+      input.addEventListener("change", endSliderDrag);
+    }
     input.addEventListener("input", () => { const v = parseFloat(input.value); state[def.key] = v; syncVisual(v); onChange(v); });
     syncVisual(state[def.key]); sliderControls[def.key] = syncVisual;
   }
 
   // Body Sliders
   const slidersContainer = document.getElementById("sliders-container");
-  BODY_SLIDER_DEFS.forEach((def) => createMakoSlider(slidersContainer, def, (v) => v.toFixed(2) + "x", onMeshDirty));
+  BODY_SLIDER_DEFS.forEach((def) => createMakoSlider(slidersContainer, def, (v) => v.toFixed(2) + "x", onMeshDirty, { dimOnDrag: true }));
 
   // Pattern Sliders (Style 1..5 + Spot Intensity)
   const patternContainer = document.getElementById("pattern-sliders-container");
@@ -122,13 +157,15 @@ export function initUI({
     patternContainer,
     { key: "patternStyle", label: "PATTERN STYLE", min: 1, max: 5, step: 1 },
     (v) => PATTERN_NAMES[Math.round(v)] || "Leopard",
-    onTexDirty
+    onTexDirty,
+    { dimOnDrag: true }
   );
   createMakoSlider(
     patternContainer,
     { key: "spotAmount", label: "PATTERN STRENGTH", min: 0.0, max: 1.0, step: 0.02 },
     (v) => Math.round(v * 100) + "%",
-    onTexDirty
+    onTexDirty,
+    { dimOnDrag: true }
   );
 
   // Voice Sliders
@@ -158,12 +195,17 @@ export function initUI({
     const inp = document.getElementById("color-" + key);
     const sw = document.getElementById("swatch-" + key);
     const hx = document.getElementById("hex-" + key);
+    inp.addEventListener("click", () => setColorPicking(true));
     inp.addEventListener("input", () => {
+      setColorPicking(true);
       state[key] = inp.value;
       sw.style.background = inp.value;
       hx.textContent = inp.value.toUpperCase();
       onTexDirty();
     });
+    inp.addEventListener("change", endColorPick);
+    inp.addEventListener("cancel", endColorPick);
+    inp.addEventListener("blur", endColorPick);
   });
 
   const presetsEl = document.getElementById("color-presets");
