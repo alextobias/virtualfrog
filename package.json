@@ -1,0 +1,12 @@
+{
+  "name": "digital-frog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive PS2-style 3D digital frog studio with Materia-UI FF7 controls",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

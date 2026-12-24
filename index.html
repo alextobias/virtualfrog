@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Frog</title>
+  <meta name="description" content="Interactive PS2-style 3D virtual frog with Materia-UI FF7 menu, crunchy frog speech, voice controls, body and stance sliders, 5 spot patterns, hopping, and 3D environments." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>" />
+  <link rel="stylesheet" href="./vendor/materia-ui/mako.min.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script src="./vendor/sam-js/samjs.min.js"></script>
+</head>
+<body class="frog-ui-scope">
+  <main>
+    <h1 class="sr-only">Digital Frog — PS2 3D Model Studio</h1>
+    <canvas id="frog-canvas" aria-label="Interactive 3D PS2-style frog model. Drag to rotate, scroll to zoom."></canvas>
+
+    <!-- Floating Left Materia-UI Pane -->
+    <aside id="left-dock" class="left-dock" aria-label="Frog Customization Controls">
+      <!-- Top Window: Frog Name -->
+      <section class="mako-window mako-window--compact dock-panel">
+        <div class="panel-header-row">
+          <div class="header-title-wrap">
+            <span class="mako-materia-orb mako-materia-orb--magic" aria-hidden="true"></span>
+            <span class="mako-label">FROG MENU</span>
+          </div>
+          <button id="toggle-dock-btn" class="panel-toggle-btn" type="button" aria-expanded="true" aria-label="Collapse menu">HIDE</button>
+        </div>
+
+        <div class="collapsible-body">
+          <label class="mako-label" for="frog-name-input" style="font-size:11px;display:block;margin-bottom:2px;">NAME</label>
+          <div class="name-row">
+            <div class="name-input-col">
+              <input id="frog-name-input" class="mako-input" type="text" value="Jeremy" maxlength="18" placeholder="Name frog..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Window: 3 Tabs (Body / Voice / World) -->
+      <section class="mako-window mako-window--flush dock-panel inspector-window collapsible-body">
+        <div class="mako-tabs-list inspector-tabs" role="tablist" aria-label="Frog customization tabs">
+          <button class="mako-tabs-tab" type="button" role="tab" data-tab="body" data-selected="true" aria-selected="true">Body</button>
+          <button class="mako-tabs-tab" type="button" role="tab" data-tab="voice" aria-selected="false">Voice</button>
+          <button class="mako-tabs-tab" type="button" role="tab" data-tab="world" aria-selected="false">World</button>
+        </div>
+        <hr class="mako-divider" style="margin:0;" />
+
+        <div class="mako-scroll inspector-body">
+          <!-- TAB 1: BODY + COLOR & PATTERNS -->
+          <div id="pane-body" class="tab-pane" data-active="true" role="tabpanel">
+            <span class="section-subtitle">PROPORTIONS</span>
+            <div id="sliders-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="utility-row">
+              <button id="reset-body-btn" class="mako-button mako-button--sm" type="button">Reset</button>
+              <button id="randomize-body-btn" class="mako-button mako-button--sm" type="button">Mutate</button>
+            </div>
+
+            <hr class="mako-divider" />
+            <span class="section-subtitle">COLOR &amp; PATTERN</span>
+
+            <div class="color-row">
+              <span class="mako-label">BODY SKIN</span>
+              <label class="color-picker-btn">
+                <span id="swatch-bodyColor" class="color-swatch" style="background:#4f7531;"></span>
+                <span id="hex-bodyColor" class="color-hex">#4F7531</span>
+                <input id="color-bodyColor" class="color-native" type="color" value="#4f7531" aria-label="Body skin color" />
+              </label>
+            </div>
+
+            <div class="color-row">
+              <span class="mako-label">SPOTS &amp; STRIPES</span>
+              <label class="color-picker-btn">
+                <span id="swatch-spotColor" class="color-swatch" style="background:#243018;"></span>
+                <span id="hex-spotColor" class="color-hex">#243018</span>
+                <input id="color-spotColor" class="color-native" type="color" value="#243018" aria-label="Spots and stripes color" />
+              </label>
+            </div>
+
+            <div class="color-row">
+              <span class="mako-label">BELLY &amp; THROAT</span>
+              <label class="color-picker-btn">
+                <span id="swatch-bellyColor" class="color-swatch" style="background:#c8c296;"></span>
+                <span id="hex-bellyColor" class="color-hex">#C8C296</span>
+                <input id="color-bellyColor" class="color-native" type="color" value="#c8c296" aria-label="Belly color" />
+              </label>
+            </div>
+
+            <div class="color-row">
+              <span class="mako-label">EYE IRIS</span>
+              <label class="color-picker-btn">
+                <span id="swatch-eyeColor" class="color-swatch" style="background:#e2b23b;"></span>
+                <span id="hex-eyeColor" class="color-hex">#E2B23B</span>
+                <input id="color-eyeColor" class="color-native" type="color" value="#e2b23b" aria-label="Eye iris color" />
+              </label>
+            </div>
+
+            <div id="pattern-sliders-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+            <hr class="mako-divider" />
+            <span class="mako-label" style="font-size:11px;">SPECIES PRESETS</span>
+            <div id="color-presets" class="preset-grid"></div>
+          </div>
+
+          <!-- TAB 2: VOICE & SFX -->
+          <div id="pane-voice" class="tab-pane" role="tabpanel">
+            <div class="select-field">
+              <label class="mako-label" for="croak-select">CROAK SFX</label>
+              <select id="croak-select" class="mako-native-select" aria-label="Frog croak sound effect">
+                <option value="random">Random Call</option>
+                <option value="bullfrog">Bullfrog Bass</option>
+                <option value="treefrog">Tree Frog Ribbit</option>
+                <option value="peeper">Spring Peeper</option>
+                <option value="chorus">Pond Chorus</option>
+                <option value="toad">Toad Trill</option>
+              </select>
+            </div>
+
+            <div class="select-field">
+              <label class="mako-label" for="voice-mode-select">NAME SPEECH MODE</label>
+              <select id="voice-mode-select" class="mako-native-select" aria-label="Name speech synthesis mode">
+                <option value="babble" selected>Frog Babble</option>
+                <option value="sam">Crunchy Frog (SAM)</option>
+              </select>
+            </div>
+
+            <hr class="mako-divider" />
+            <div id="voice-sliders-container" style="display:flex;flex-direction:column;gap:9px;"></div>
+
+            <hr class="mako-divider" />
+            <div class="utility-row">
+              <button id="voice-test-croak-btn" class="mako-button mako-button--sm" type="button">Croak</button>
+              <button id="voice-test-say-btn" class="mako-button mako-button--sm" type="button">Say Name</button>
+            </div>
+            <div class="utility-row">
+              <button id="reset-voice-btn" class="mako-button mako-button--sm" type="button">Reset Voice</button>
+            </div>
+          </div>
+
+          <!-- TAB 3: WORLD / ENVIRONMENT -->
+          <div id="pane-world" class="tab-pane" role="tabpanel">
+            <span class="mako-label" style="font-size:11px;">ENVIRONMENT</span>
+            <div id="env-list" class="mako-list world-list" role="radiogroup" aria-label="Environment selector">
+              <button class="mako-list-item" type="button" data-env="void" role="radio" aria-checked="false">
+                Grey Void <span class="world-tag">STUDIO</span>
+              </button>
+              <button class="mako-list-item" type="button" data-env="forest" role="radio" aria-checked="false">
+                Forest Floor <span class="world-tag">MOSS</span>
+              </button>
+              <button class="mako-list-item" type="button" data-env="lilypads" role="radio" aria-checked="false">
+                Lily Pads <span class="world-tag">POND</span>
+              </button>
+            </div>
+
+            <hr class="mako-divider" />
+            <div class="utility-row">
+              <button id="reset-cam-btn" class="mako-button mako-button--sm" type="button">Reset Cam</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Floating Top-Right Small Menu: Name + Croak & Hop buttons (no hop counter) -->
+    <aside class="mako-window mako-window--compact right-action-menu" aria-label="Frog Actions">
+      <div class="right-name-row">
+        <span class="mako-materia-orb mako-materia-orb--magic" aria-hidden="true"></span>
+        <div id="badge-frog-name" class="nameplate-name">JEREMY</div>
+      </div>
+      <hr class="mako-divider" style="margin:2px 0;" />
+      <div class="right-actions-row">
+        <button id="croak-btn" class="mako-button mako-button--sm" type="button">Croak</button>
+        <button id="hop-btn" class="mako-button mako-button--sm" type="button">Hop</button>
+      </div>
+    </aside>
+
+    <!-- Speech / Croak Toast -->
+    <div id="croak-toast" class="mako-window mako-window--compact croak-toast" aria-hidden="true">
+      <span id="croak-toast-text" class="mako-yellow" style="font-size:18px;">*RIBBIT!*</span>
+    </div>
+
+    <div class="hud-hint">DRAG TO ROTATE &middot; SCROLL ZOOM &middot; SPACE HOP</div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

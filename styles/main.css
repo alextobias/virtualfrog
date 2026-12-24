@@ -1,0 +1,534 @@
+/* =====================================================================
+   Virtual Frog — Custom Layout, Controls & Materia-UI Overrides
+   ===================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0e110f;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#frog-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#frog-canvas.dragging {
+  cursor: grabbing;
+}
+
+/* =====================================================================
+   MATERIA-UI FLOATING LEFT PANE & RIGHT ACTION MENU
+   ===================================================================== */
+.frog-ui-scope {
+  --mako-font-size: 23px;
+  --mako-line-height: 1.02;
+}
+
+.left-dock {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  bottom: 14px;
+  width: 318px;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.left-dock.collapsed {
+  bottom: auto;
+  width: auto;
+}
+
+.left-dock.collapsed .collapsible-body {
+  display: none;
+}
+
+.dock-panel {
+  pointer-events: auto;
+}
+
+.panel-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.header-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.panel-toggle-btn {
+  font-family: var(--mako-font-pixel);
+  font-size: 11px;
+  color: var(--mako-ink-label);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(236, 238, 242, 0.45);
+  border-radius: 3px;
+  padding: 2px 7px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  line-height: 1.2;
+}
+
+.panel-toggle-btn:hover {
+  color: var(--mako-ink);
+  border-color: var(--mako-ink-label);
+}
+
+/* Name field row */
+.name-row {
+  display: flex;
+  align-items: flex-end;
+}
+
+.name-input-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-input-col .mako-input {
+  font-size: 24px;
+  padding: 1px 2px 6px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Tabbed inspector window */
+.inspector-window {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inspector-tabs {
+  padding: 6px 10px 4px 10px;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.inspector-tabs .mako-tabs-tab {
+  font-size: 22px;
+  padding: 2px 4px 2px 24px;
+}
+
+.inspector-tabs .mako-tabs-tab:before {
+  width: 24px;
+  height: 15px;
+  left: -2px;
+  margin-top: -7px;
+}
+
+.inspector-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 14px;
+}
+
+.tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tab-pane[data-active="true"] {
+  display: flex;
+}
+
+.section-subtitle {
+  font-family: var(--mako-font-pixel);
+  font-size: 11px;
+  color: var(--mako-ink-yellow);
+  letter-spacing: 0.05em;
+  text-shadow: 1.5px 1.5px 0 #000;
+}
+
+/* Authentic Materia-UI slider wrapped around accessible native range */
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slider-head .mako-label {
+  font-size: 11px;
+}
+
+.slider-head .mako-num {
+  font-size: 10px;
+  color: var(--mako-ink);
+}
+
+.mako-range-wrap {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.mako-range-wrap .mako-slider-track {
+  height: 15px;
+  overflow: visible;
+}
+
+.mako-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(56, 200, 232, 0.34), rgba(124, 244, 255, 0.56));
+  pointer-events: none;
+}
+
+.mako-range-thumb {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mako-range-input {
+  position: absolute;
+  inset: -4px 0;
+  width: 100%;
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  z-index: 3;
+}
+
+.mako-range-input:focus-visible + .mako-slider-track {
+  outline: 1px solid var(--mako-ink-label);
+  outline-offset: 2px;
+}
+
+/* Native select styled for Materia-UI */
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.select-field .mako-label {
+  font-size: 11px;
+}
+
+.mako-native-select {
+  width: 100%;
+  font-family: var(--mako-font);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--mako-ink);
+  text-shadow: var(--mako-text-shadow);
+  background-color: rgba(8, 12, 46, 0.72);
+  border: 1px solid rgba(236, 238, 242, 0.55);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.mako-native-select:focus {
+  border-color: var(--mako-ink-label);
+}
+
+.mako-native-select option {
+  background: #0c1048;
+  color: #f0f0f4;
+}
+
+/* Color picker rows */
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.color-row .mako-label {
+  font-size: 11px;
+}
+
+.color-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 2px 4px;
+  background: rgba(10, 12, 42, 0.65);
+  border: 1px solid rgba(236, 238, 242, 0.55);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+.color-picker-btn:hover {
+  border-color: var(--mako-ink-label);
+}
+
+.color-swatch {
+  width: 20px;
+  height: 14px;
+  border: 1px solid #eceef2;
+  box-shadow: inset 0 0 0 1px #101016;
+  display: inline-block;
+}
+
+.color-hex {
+  font-family: var(--mako-font-num);
+  font-size: 9px;
+  color: var(--mako-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.color-native {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 7px;
+  font-family: var(--mako-font);
+  font-size: 19px;
+  color: var(--mako-ink);
+  text-shadow: var(--mako-text-shadow);
+  background: rgba(8, 12, 44, 0.52);
+  border: 1px solid rgba(236, 238, 242, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.preset-btn:hover {
+  border-color: var(--mako-ink-label);
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.preset-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid #eceef2;
+  flex-shrink: 0;
+}
+
+/* Environment list */
+.world-list {
+  gap: 4px;
+  padding-left: 10px;
+}
+
+.world-list .mako-list-item {
+  font-size: 22px;
+  padding: 3px 8px 3px 16px;
+  border-radius: 3px;
+}
+
+.world-list .mako-list-item[data-selected] {
+  color: var(--mako-ink-yellow);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.world-list .mako-list-item:before {
+  width: 28px;
+  height: 18px;
+  left: -20px;
+  margin-top: -9px;
+}
+
+.world-tag {
+  margin-left: auto;
+  font-family: var(--mako-font-pixel);
+  font-size: 10px;
+  color: var(--mako-ink-label);
+}
+
+.utility-row {
+  display: flex;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.utility-row .mako-button {
+  flex: 1;
+  justify-content: center;
+  font-size: 19px;
+  padding: 3px 8px 3px 24px;
+}
+
+.utility-row .mako-button:before {
+  width: 22px;
+  height: 14px;
+  left: 3px;
+  margin-top: -7px;
+}
+
+/* Floating Top-Right Small Action Menu (Name + Croak & Hop buttons, no hop counter) */
+.right-action-menu {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.right-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nameplate-name {
+  font-size: 24px;
+  line-height: 0.95;
+  color: var(--mako-ink);
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.right-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.right-actions-row .mako-button {
+  width: 100%;
+  justify-content: center;
+  font-size: 20px;
+  padding: 3px 6px 3px 24px;
+}
+
+.right-actions-row .mako-button:before {
+  width: 20px;
+  height: 13px;
+  left: 3px;
+  margin-top: -6px;
+}
+
+.croak-toast {
+  position: fixed;
+  top: 112px;
+  right: 14px;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.croak-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hud-hint {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  font-family: var(--mako-font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(238, 244, 238, 0.84);
+  background: rgba(12, 18, 22, 0.58);
+  border: 1px solid rgba(210, 224, 218, 0.28);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .left-dock {
+    width: 266px;
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+  }
+  .right-action-menu {
+    top: 10px;
+    right: 10px;
+    width: 170px;
+  }
+  .croak-toast {
+    top: 106px;
+    right: 10px;
+  }
+  .hud-hint {
+    display: none;
+  }
+}
